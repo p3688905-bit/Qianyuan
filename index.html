@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潛園風雲：林占梅的戴潮春事件簿 (結局修正版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Serif TC', serif; background-color: #050505; user-select: none; overflow-x: hidden; overflow-y: auto; min-height: 100vh; margin: 0; padding: 0; }
+        #game-container { aspect-ratio: 16 / 9; position: relative; overflow: hidden; background-size: cover; background-position: center; transition: background-image 1s ease-in-out; box-shadow: 0 0 40px rgba(0,0,0,0.95); min-height: 400px; width: 100%; min-width: 320px; }
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+        .animate-shake-heavy { animation: shake 0.2s infinite; transform-origin: center; }
+        @keyframes rain { 0% { background-position: 0 0; } 100% { background-position: 20px 600px; } }
+        .rain-effect { position: absolute; inset: 0; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="30"><line x1="5" y1="0" x2="0" y2="30" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>'); animation: rain 0.4s linear infinite; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 2s; mix-blend-mode: screen; }
+        .show-rain { opacity: 1; }
+        .choice-btn { cursor: pointer; }
+        .choice-btn:hover { background-color: rgba(40, 30, 10, 0.95); box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); border-color: rgba(212, 175, 55, 0.8); }
+        .dialogue-box-bg { background: linear-gradient(to bottom, rgba(15,10,5,0.95) 0%, rgba(0,0,0,0.98) 100%); border-top: 2px solid #a38b6d; position: relative; z-index: 100; width: 100%; box-sizing: border-box; }
+        .blood-splatter { position: absolute; inset: 0; background-image: radial-gradient(circle at 50% 50%, transparent 40%, rgba(150,0,0,0.4) 80%, rgba(100,0,0,0.8) 100%); pointer-events: none; opacity: 0; transition: opacity 2s ease-in; z-index: 10; }
+        .show-blood { opacity: 1; }
+        #title-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; color: #fff; text-align: center; padding: 20px; box-sizing: border-box; }
+        .character-sprite { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: clamp(200px, 30vw, 320px); height: 85%; background-size: contain; background-repeat: no-repeat; background-position: bottom center; transition: opacity 0.5s ease-in-out, transform 0.5s ease-out; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 20px rgba(0,0,0,0.8)); z-index: 5; }
+        
+        /* 背景定義 */
+        .bg-qianyuan { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url('https://i.postimg.cc/QddNKyht/sheng-cheng-te-ding-feng-ge-tu-pian.png') center/cover no-repeat; }
+        .bg-tiandihui { background: linear-gradient(rgba(60,10,10,0.85), rgba(10,0,0,0.98)), url('https://i.postimg.cc/NjXtXqZG/生成特定风格图片_(3).png') center/cover no-repeat; }
+        .bg-lukang { background: linear-gradient(rgba(10,20,40,0.8), rgba(5,10,20,0.95)), url('https://i.postimg.cc/jSSgVzQ7/dreamina-2026-02-28-9881-qing-dai-bei-jing-qing-dai-lu-gang-cheng-zhan-chang-gu-cheng-qiang-yu-gang-kou-jie-shi-bei-jing-hong-zhuan-jie-wu-yu-hai-gang-fan-chuan-yuan-jing-zhan-huo-yan-chen.jpg') center/cover no-repeat; }
+        .bg-official { background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), url('https://i.postimg.cc/qRGHZDq7/生成特定风格图片_(2).png') center/cover no-repeat; }
+        .bg-dajia-siege { background: linear-gradient(rgba(80,20,20,0.8), rgba(20,10,10,0.95)), url('https://i.postimg.cc/tT4BpBDF/生成特定风格图片_(4).png') center/cover no-repeat; }
+        .bg-dajia-night { background: linear-gradient(rgba(10,15,30,0.85), rgba(5,5,15,0.98)), url('https://i.postimg.cc/ZRNxTXp0/生成特定风格圖片_(5).png') center/cover no-repeat; }
+        .bg-night { background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.98)), url('https://i.postimg.cc/7L9yKQfL/生成特定风格圖片_(6).png') center/cover no-repeat; }
+        .bg-ending { background: linear-gradient(rgba(10,10,15,0.95), rgba(5,5,10,1)), url('https://i.postimg.cc/tR52YQ8Z/生成特定风格圖片_(7).png') center/cover no-repeat; }
+        .bg-hakka { background: linear-gradient(rgba(30,20,10,0.8), rgba(15,10,5,0.95)), url('https://i.postimg.cc/v83tG76H/生成特定风格圖片_(8).png') center/cover no-repeat; }
+        .bg-field { background: linear-gradient(rgba(40,50,20,0.7), rgba(10,20,5,0.95)), url('https://i.postimg.cc/jqwyrVtR/生成特定风格圖片_(9).png') center/cover no-repeat; }
+        .bg-drought { background: linear-gradient(rgba(50,40,20,0.8), rgba(30,20,10,0.95)), url('https://i.postimg.cc/NFBtbqxr/生成特定风格圖片_(10).png') center/cover no-repeat; }
+        .bg-tainan-court { background: linear-gradient(rgba(20,15,10,0.85), rgba(10,5,0,0.98)), url('https://i.postimg.cc/ncmKByPR/生成特定风格圖片_(11).png') center/cover no-repeat; }
+
+        /* 角色立繪 */
+        .char-waner { background-image: url('https://i.postimg.cc/vTLsKWLx/生成特定风格图片_(4).png'); }
+        .char-ding { background-image: url('https://i.postimg.cc/9Fg7gTxz/生成特定风格图片_(1).png'); }
+        .char-zheng { background-image: url('https://i.postimg.cc/5N24rRTd/生成特定风格图片_(5).png'); }
+        .char-tai { background-image: url('https://i.postimg.cc/cJNcxwfp/生成特定风格图片_(2).png'); }
+        .char-soldier { background-image: url('https://i.postimg.cc/FHbdGNmN/生成特定风格图片.png'); }
+        .char-luo { background-image: url('https://i.postimg.cc/KvBDSXFD/生成特定风格图片_(3).png'); }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-screen text-gray-200 p-0 m-0">
+
+    <div id="title-screen">
+        <h3 class="text-xl text-yellow-600 mb-2 tracking-[0.4em] font-semibold">歷史的宏大與殘酷</h3>
+        <h1 class="text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-yellow-100 to-yellow-600 mb-6 tracking-widest drop-shadow-[0_5px_15px_rgba(212,175,55,0.4)]">潛園風雲</h1>
+        <h2 class="text-3xl font-bold text-gray-300 mb-10 tracking-widest">林占梅的戴潮春事件簿</h2>
+        <div class="text-left text-gray-400 max-w-2xl text-sm leading-relaxed mb-8 bg-gray-900 p-4 rounded border border-gray-800 space-y-2">
+            <p>1. <b>同治元年</b>：天地會起義。鹿港防衛戰爆發，大甲城斷水引發祈雨神蹟。</p>
+            <p>2. <b>同治二年</b>：客家鄉勇領袖羅冠英率翁仔社參戰，各族群捲入殘酷的紅白旗血戰。</p>
+            <p>3. <b>同治三年</b>：羅冠英陣亡入祀昭忠祠；戴潮春(戴萬生)伏法，留下血色預言。</p>
+            <p>4. <b>同治四年後</b>：朝廷賜「畝捐」，引發紅毛港佃農抗稅，北郭園藉機發動無情纏訟...</p>
+        </div>
+        <button onclick="startGame()" class="px-12 py-4 bg-gradient-to-r from-red-900 to-red-800 hover:from-red-800 hover:to-red-700 text-yellow-50 text-2xl font-bold rounded shadow-[0_0_20px_rgba(220,38,38,0.6)] transition duration-300 border-2 border-red-500 tracking-widest cursor-pointer">
+            翻開史書
+        </button>
+    </div>
+
+    <div id="game-wrapper" class="w-full max-w-5xl relative px-0 mx-auto">
+        <div id="game-container" class="rounded-xl bg-qianyuan">
+            <div id="blood-overlay" class="blood-splatter"></div>
+            <div id="rain-layer" class="rain-effect"></div>
+            <div id="character-layer" class="character-sprite"></div>
+            <div id="ui-layer" class="absolute inset-0 pointer-events-none flex flex-col justify-end">
+                <div id="choices-container" class="absolute inset-0 flex flex-col items-center justify-center gap-5 z-40 bg-black bg-opacity-75 hidden pointer-events-auto backdrop-blur-sm p-4"></div>
+                <div id="dialogue-box" class="relative dialogue-box-bg p-6 pt-10 pb-8 pointer-events-auto cursor-pointer" onclick="advanceStory()">
+                    <div id="name-box" class="absolute top-0 left-8 -translate-y-1/2 px-6 py-1.5 text-xl font-bold rounded shadow-xl hidden text-yellow-50 tracking-wider">名字</div>
+                    <div class="text-xl md:text-2xl leading-relaxed text-gray-100 min-h-[6.5rem] font-medium px-4">
+                        <span id="dialogue-text"></span><span id="cursor" class="animate-pulse text-yellow-500 ml-1">▼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3 flex flex-wrap justify-between text-gray-500 text-sm px-4 font-mono w-full box-sizing: border-box">
+            <div class="mb-2 sm:mb-0">身份：林占梅 (字雪村) | 年份：<span id="ui-year" class="text-gray-300">同治元年 (1862)</span></div>
+            <div class="flex gap-4 sm:gap-6 font-bold flex-wrap">
+                <span>家產/軍望: <span id="stat-power" class="text-yellow-500">高</span></span>
+                <span>身心狀態: <span id="stat-health" class="text-green-500">安康</span></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORY_DATA = {
+            "start": { year: "同治元年 (1862) 春", bg: "bg-qianyuan", char: "char-waner", name: "杜淑雅", text: "老爺，這新得的名琴『萬壑松』音色真美。竹塹城連日春雨連綿，幸得在潛園中，還能有一方清淨聽您撫琴。", next: "earthquake_strike" },
+            "earthquake_strike": { year: "同治元年 (1862) 五月", bg: "bg-qianyuan", char: "", name: "旁白", text: "（轟隆隆——！）\n突然間，地底傳來猶如萬牛奔騰的悶響！一陣劇烈的搖晃撕裂了寧靜，爽吟閣的樑柱發出可怕的嘎吱聲，琴弦崩斷！", action: "shake_heavy", next: "earthquake_poem" },
+            "earthquake_poem": { year: "同治元年 (1862) 五月", bg: "bg-night", char: "", name: "林占梅之《地震歌》", text: "中台灣淪為煉獄，官府卻趁機哄抬米價。你在悲憤中揮毫：\n「天朗氣清日亭午，閒吟散食步廊廡...耳根彷彿隱雷鳴，又似波濤風激怒！」\n這首詩不僅是對天災的哀嘆，更是對官逼民反的預言。", next: "tiandihui_rally" },
+            "tiandihui_rally": { year: "同治元年 (1862) 夏", bg: "bg-tiandihui", char: "char-tai", name: "戴潮春 (天地會八卦會首領)", text: "（彰化縣城外）「鄉親們！大地震毀了我們的家，朝廷不給活路，我們就自己走出一條路！今日，我天地會在此舉起紅旗！殺進縣城，開倉賑糧！」", next: "rebellion_erupts" },
+            "rebellion_erupts": { year: "同治元年 (1862) 夏", bg: "bg-qianyuan", char: "char-zheng", name: "鄭用鑑 (北郭園掌事)", text: "雪村老弟，出大事了！戴潮春（字萬生）的紅旗軍打下了彰化。但戴萬生是漳州人，起事後竟縱容部下大肆屠殺泉州客莊，如今『西王』陳弄已率大軍殺向鹿港，意圖掠奪財貨！", next: "lukang_defense" },
+            "lukang_defense": { year: "同治元年 (1862) 夏", bg: "bg-lukang", char: "", name: "戰報", text: "鹿港居民多為泉州人，面對屠殺威脅，在士紳黃季忠、蔡馬湖、林清源領導下誓死抵抗。勇首施九挺招募了六百名鄉勇，在鹿港街巷與紅旗軍展開血戰！", next: "lukang_miracle" },
+            "lukang_miracle": { year: "同治元年 (1862) 夏", bg: "bg-lukang", char: "", name: "戰報", text: "歷經三天三夜的血戰，鹿港軍民竟奇蹟般地擊退了戴軍！民間盛傳，是鹿港人得到了媽祖神示，軍心大振，才讓陳弄的大軍不戰而退。然而，戰火已逼近竹塹的門戶——大甲。", next: "ding_arrives" },
+            "ding_arrives": { year: "同治元年 (1862) 秋", bg: "bg-official", char: "char-ding", name: "丁曰健 (台灣兵備道)", text: "林老弟，鹿港雖保住了，但北路告急。本官授你『鹽運使』與『淡水團練總理』之職。你家底豐厚，務必出資募勇，替朝廷守住大甲！", next: "donate_money" },
+            "donate_money": { year: "同治元年 (1862) 六月", bg: "bg-qianyuan", char: "", name: "林占梅 (你)", text: "你毅然變賣田產，豪捐「四十萬兩」白銀，組建『白旗』團練。六月，你指派麾下勇將蔡宇，趁夜突襲大甲城東門，一舉收復了大甲城！", action: "power_down", next: "dajia_water_crisis" },
+            "dajia_water_crisis": { year: "同治元年 (1862) 六月初二", bg: "bg-dajia-siege", char: "char-soldier", name: "前線急報", text: "總理大人不好了！戴軍大將『王和尚』率重兵瘋狂反撲，將大甲城死死圍住，更惡毒的是，他們截斷了城外的飲水道！城中軍民渴得只能飲溝泥，城池危在旦夕！", choices: [{ text: "立刻命人突圍尋水！同時請城中貞婦『余林春』設案祈雨，求蒼天垂憐！", target: "dajia_miracle" }] },
+            "dajia_miracle": { year: "同治元年 (1862) 六月", bg: "bg-dajia-night", char: "", name: "奇蹟降臨", text: "貞婦余林春在城隍前虔誠祈求。就在全城陷入絕望之際，萬里無雲的天空突然烏雲密布，隨後降下滂沱大雨！軍民歡聲雷動，接水暢飲，頓時解除了大甲的斷水危機！", action: "start_rain", next: "dajia_parley" },
+            "dajia_parley": { year: "同治元年至二年", bg: "bg-dajia-siege", char: "char-tai", name: "戴萬生 (戴潮春)", text: "林雪村！你我皆是台灣豪傑。大清氣數已盡，你為何要掛白旗，替丁曰健那種狗官賣命！？", action: "stop_rain", choices: [{ text: "你縱容部下屠殺客莊與泉州人，斷大甲水源，與土匪何異？我保的是桑梓百姓，不是大清！", target: "hakka_ally" }] },
+            "hakka_ally": { year: "同治二年 (1863)", bg: "bg-hakka", char: "char-luo", name: "羅冠英 (客家義民首領)", text: "（東勢角莊）「林大人！紅旗軍四處肆虐，我等客家子弟絕不坐以待斃！我『羅冠英』願率領翁仔社鄉勇，與白旗軍並肩作戰，討伐叛軍！」", next: "battle_grind" },
+            "battle_grind": { year: "同治二年 (1863)", bg: "bg-dajia-siege", char: "", name: "旁白", text: "在客家鄉勇與泉州義民的聯手夾擊下，紅白旗血戰數十回。這場戰爭早已超越了起義，演變成漳州、泉州、客家族群間殘酷的生存保衛戰。紅旗軍開始節節敗退。", next: "luo_death" },
+            "luo_death": { year: "同治三年 (1864) 初", bg: "bg-night", char: "char-soldier", name: "前線急報", text: "報——！捷報與噩耗同時傳來！戴軍主力已被擊潰，但...客家義民首領『羅冠英』大人，在激戰中壯烈殉亡了！朝廷已下旨將他入祀『昭忠祠』，追贈『忠信校尉』！", next: "dai_execution" },
+            "dai_execution": { year: "同治三年 (1864) 初", bg: "bg-official", char: "char-ding", name: "丁曰健", text: "（看著戰敗投降的戴萬生冷笑）亂臣賊子，也配跟本官談條件？若把你押解進京，指不定要胡攀亂咬我們官員。來人！不須審問，就地斬首！", next: "dai_curse" },
+            "dai_curse": { year: "同治三年 (1864) 初", bg: "bg-official", char: "char-tai", name: "戴萬生 (臨刑前)", text: "（死死盯著林占梅，放聲大笑）\n「哈哈哈！林占梅！我今日死於造反，明日，這大清的屠刀就會砍向你這頭最肥的羊！鳥盡弓藏，兔死狗烹啊！」", next: "banquet_betrayal" },
+            "banquet_betrayal": { year: "同治四年 (1865) 春", bg: "bg-official", char: "char-ding", name: "丁曰健", text: "（戴萬生人頭落地。慶功宴上，丁曰健皮笑肉不笑）林大人勞苦功高。如今賊亂已平，你手底下的『淡水團練』，也該交由官府接管了吧？", choices: [{ text: "（想起羅冠英雖死猶榮，自己卻遭猜忌，背脊發涼）...下官明白，明日便解散團練。", target: "tax_collection" }] },
+            "tax_collection": { year: "同治四年 (1865) 夏", bg: "bg-field", char: "", name: "旁白：毒蘋果", text: "戴萬生事件使你傾家蕩產。朝廷為了表面安撫你，特賜『畝捐征收權』，准許你在大甲溪以北，按農家田畝一一徵稅。你派出鄉勇，從內湖開始徵收，一直到紅毛港都還很順利，本以為能稍解財務之急...", next: "zheng_resistance" },
+            "zheng_resistance": { year: "同治四年 (1865) 秋", bg: "bg-qianyuan", char: "char-zheng", name: "鄭用鑑 (北郭園掌事)", text: "「林雪村！你的人竟敢來收稅？」\n原來，紅毛港以南的土地，大多是北郭園鄭家的佃農。鄭家不滿你勢力過大，暗中煽動佃農武裝抗稅！為了避免竹塹城內爆發宗族大械鬥，你被迫下令暫停徵稅。", next: "water_dispute" },
+            "water_dispute": { year: "同治四年 (1865) 五、六月", bg: "bg-drought", char: "", name: "鄉間急報", text: "天候大旱！連月不雨，中港、後壟一帶水源匱乏。林家與鄭家的佃農為爭奪珍貴的水路灌溉權，衝突日漸升級。你與鄭如梁皆知情，卻為了各自家族利益，選擇暗中鼓動自家佃農，坐視衝突擴大。", next: "farmers_fight" },
+            "farmers_fight": { year: "同治四年 (1865) 六月", bg: "bg-drought", char: "", name: "慘案發生", text: "（慘叫聲與槍響徹夜不絕）\n某夜，林家佃農趁鄭家佃農防備鬆懈之際，持烏銃突襲，當場擊斃鄭家佃農13人！這起慘案讓林鄭兩家的衝突從暗鬥變成明爭，再也無法隱瞞。", action: "show_blood", next: "leaders_intervene" },
+            "leaders_intervene": { year: "同治四年 (1865) 七月", bg: "bg-qianyuan", char: "", name: "林占梅 (你)", text: "人命關天，無法再坐視不理。你與鄭如梁不得不親自出面料理這件慘案。雙方協商無果，鄭家執意告官，這樁佃農械鬥案最終鬧上了台灣府衙門。", next: "tainan_lawsuit" },
+            "tainan_lawsuit": { year: "同治四年 (1865) 秋", bg: "bg-tainan-court", char: "", name: "訴訟耗費", text: "為了打這場官司，你與鄭家皆在台南府城租下公館，重金聘請專業訟師辯護。往返奔波、賄賂官員、支付各種費用...所花費的金錢難以計數，林家本就虧空的財務狀況更是雪上加霜。", action: "power_down_heavy", next: "lin_brothers_incident" },
+            "lin_brothers_incident": { year: "同治四年 (1865) 冬", bg: "bg-qianyuan", char: "", name: "家僕急報", text: "禍不單行！協助您平定戴潮春事件的部將林南山與其兄長林北山，竟因細故與鄭家佃人發生衝突，進而姦辱了鄭家的陳姓佃農少女。此事本是佃人間的小爭執，卻因涉事者是您的部將，瞬間升級為林鄭兩家的宗族衝突！", next: "lawsuit_expand" },
+            "lawsuit_expand": { year: "同治五年 (1866) 春", bg: "bg-official", char: "char-zheng", name: "鄭用鑑", text: "（手持狀紙怒氣沖沖）林占梅！你的部將犯下如此禽獸之行，你必須給我鄭家一個交代！我已將此事告上官廳，這次不僅要告你徵稅不公，更要告你縱容部屬殘害佃民！", next: "official_delay" },
+            "official_delay": { year: "同治五年 (1866) 夏", bg: "bg-official", char: "", name: "官府傳話", text: "官廳接獲鄭家的控訴狀紙後，卻遲遲不願開庭審理。府衙差役傳話：「林鄭兩家皆是竹塹巨族，官府不便得罪任何一方，還請兩家各退一步，和解了事。」", next: "jingkong_appeal" },
+            "jingkong_appeal": { year: "同治五年 (1866) 秋", bg: "bg-official", char: "", name: "旁白", text: "鄭家不滿官廳的敷衍態度，決定提起「京控」——直接向京城都察院上訴。此後數年，你與鄭家為了這場官司往返奔波，不僅耗費大量金錢，更讓你身心俱疲，原本就因戰事虧空的家產雪上加霜。", action: "health_down", next: "lawsuit_starts" },
+            "lawsuit_starts": { year: "同治五年 (1866) 冬", bg: "bg-qianyuan", char: "char-zheng", name: "鄭用鑑", text: "（冷笑）你派兵到我鄭家地盤收『畝捐』，就別怪我不顧同鄉情面！狀紙已經遞交官府：告你『殺良冒功』，藉徵稅之名強佔民田『中飽私囊』！丁道台可是很樂意受理此案的。", next: "zheng_cold_truth" },
+            "zheng_cold_truth": { year: "同治六年 (1867)", bg: "bg-qianyuan", char: "char-zheng", name: "鄭用鑑", text: "（壓低聲音）戴萬生說得對，丁曰健要你死！你威望太高了。若我鄭家不當這個『原告』，屠刀就會落在我頭上。要怪，就怪你當年非要強出頭，還敢拿朝廷的『畝捐』！", action: "health_down", next: "court_hell" },
+            "court_hell": { year: "同治六年至七年", bg: "bg-official", char: "", name: "無間地獄：纏訟", text: "接下來的三年，戴萬生的詛咒應驗了。丁曰健以『審理』為由不斷傳喚你，卻不判決。官差衙役無休止地勒索『規費』。林家的財富被掏空，你的名譽掃地。", next: "final_moments" },
+            "final_moments": { year: "同治七年 (1868) 冬", bg: "bg-ending", char: "", name: "林占梅 (你)", text: "（潛園，深夜）梅花書屋的梅花謝了。羅冠英戰死得封『忠信校尉』，而你散盡家財救了這朝廷，卻死於官府的毒蘋果與同鄉的算計。你撫上琴弦...", action: "health_critical", next: "death" },
+            "death": { year: "同治七年十月廿九 (1868.12.12)", bg: "bg-ending", char: "", name: "歷史結局：星隕潛園", text: "（噗——！）\n一口黑血猛然噴在琴弦上。滿腔悲憤與冤屈化作劇烈的心絞痛。同治七年，一代豪傑林占梅，就在這漫長且無情的纏訟中，鬱悶吐血而死，年僅47歲。最終，林鄭兩家的官司還未等到判決結果，你便已離世。", action: "show_blood", choices: [{ text: "合上史書 (重新開始)", target: "start", effect: "reset" }] }
+        };
+
+        const highlights = {
+            "西王": "<span class='text-red-500 font-bold'>西王</span>", "陳弄": "<span class='text-red-500 font-bold'>陳弄</span>", "屠殺泉州客莊": "<span class='text-red-600 font-bold underline'>屠殺泉州客莊</span>", "黃季忠": "<span class='text-yellow-400 font-bold'>黃季忠</span>", "蔡馬湖": "<span class='text-yellow-400 font-bold'>蔡馬湖</span>", "林清源": "<span class='text-yellow-400 font-bold'>林清源</span>", "施九挺": "<span class='text-yellow-400 font-bold'>施九挺</span>", "媽祖神示": "<span class='text-yellow-300 font-bold drop-shadow-[0_0_8px_rgba(253,224,71,0.8)]'>媽祖神示</span>", "鹽運使": "<span class='text-blue-400 font-bold'>鹽運使</span>", "蔡宇": "<span class='text-blue-300 font-bold'>蔡宇</span>", "王和尚": "<span class='text-red-500 font-bold'>王和尚</span>", "貞婦": "<span class='text-pink-300 font-bold'>貞婦</span>", "余林春": "<span class='text-pink-300 font-bold'>余林春</span>", "祈雨": "<span class='text-blue-400 font-bold'>祈雨</span>", "滂沱大雨": "<span class='text-blue-400 font-bold'>滂沱大雨</span>", "羅冠英": "<span class='text-amber-500 font-bold text-xl drop-shadow-md'>羅冠英</span>", "客家鄉勇": "<span class='text-amber-400 font-bold'>客家鄉勇</span>", "客家義民": "<span class='text-amber-400 font-bold'>客家義民</span>", "翁仔社": "<span class='text-amber-400 font-bold'>翁仔社</span>", "昭忠祠": "<span class='text-yellow-300 font-bold underline'>昭忠祠</span>", "忠信校尉": "<span class='text-yellow-300 font-bold'>忠信校尉</span>", "殺良冒功": "<span class='text-red-500 font-bold'>殺良冒功</span>", "中飽私囊": "<span class='text-red-500 font-bold'>中飽私囊</span>", "規費": "<span class='text-red-400 font-bold border-b border-red-400'>規費</span>", "纏訟": "<span class='text-purple-400 font-bold'>纏訟</span>", "四十萬兩": "<span class='text-yellow-500 font-bold'>四十萬兩</span>", "不須審問，就地斬首": "<span class='text-red-500 font-bold'>不須審問，就地斬首</span>", "鳥盡弓藏，兔死狗烹": "<span class='text-red-600 font-bold text-2xl drop-shadow-lg'>鳥盡弓藏，兔死狗烹</span>", "畝捐征收權": "<span class='text-yellow-400 font-bold underline text-xl'>畝捐征收權</span>", "內湖": "<span class='text-green-300 font-bold'>內湖</span>", "紅毛港": "<span class='text-blue-300 font-bold'>紅毛港</span>", "佃農武裝抗稅": "<span class='text-red-400 font-bold text-xl drop-shadow-[0_0_5px_rgba(248,113,113,0.8)]'>佃農武裝抗稅</span>", "毒蘋果": "<span class='text-green-500 font-bold'>毒蘋果</span>", "林南山": "<span class='text-red-500 font-bold'>林南山</span>", "林北山": "<span class='text-red-500 font-bold'>林北山</span>", "陳姓佃農少女": "<span class='text-pink-400 font-bold'>陳姓佃農少女</span>", "宗族衝突": "<span class='text-orange-500 font-bold'>宗族衝突</span>", "京控": "<span class='text-blue-500 font-bold underline'>京控</span>", "身心俱疲": "<span class='text-red-400 font-bold'>身心俱疲</span>", "未等到判決結果": "<span class='text-gray-300 font-bold italic'>未等到判決結果</span>", "中港": "<span class='text-blue-400 font-bold'>中港</span>", "後壟": "<span class='text-blue-400 font-bold'>後壟</span>", "水路": "<span class='text-blue-500 font-bold underline'>水路</span>", "烏銃": "<span class='text-red-500 font-bold'>烏銃</span>", "13人": "<span class='text-red-600 font-bold text-xl'>13人</span>", "鄭如梁": "<span class='text-slate-400 font-bold'>鄭如梁</span>", "台灣府": "<span class='text-yellow-400 font-bold'>台灣府</span>", "台南府城": "<span class='text-yellow-400 font-bold'>台南府城</span>", "專業訟師": "<span class='text-purple-400 font-bold'>專業訟師</span>", "金錢難以計數": "<span class='text-red-500 font-bold'>金錢難以計數</span>", "財力枯竭": "<span class='text-red-600 font-bold animate-pulse'>財力枯竭</span>", "乾旱": "<span class='text-amber-500 font-bold'>乾旱</span>"
+        };
+
+        let currentScene = "start", isTyping = false, typeInterval = null, fullText = "";
+
+        window.startGame = function() { document.getElementById('title-screen').style.display = 'none'; loadScene("start"); };
+        window.advanceStory = function() {
+            if (isTyping) { clearInterval(typeInterval); document.getElementById('dialogue-text').innerHTML = fullText.replace(/\n/g, '<br><br>'); isTyping = false; showChoices(); return; }
+            const scene = STORY_DATA[currentScene]; if (scene.next) loadScene(scene.next);
+        };
+
+        function loadScene(sceneId) {
+            const scene = STORY_DATA[sceneId]; currentScene = sceneId;
+            document.getElementById('ui-year').textContent = scene.year;
+            const gc = document.getElementById('game-container'); gc.className = 'rounded-xl relative overflow-hidden ' + scene.bg;
+            if (scene.action === "shake_heavy") { gc.classList.add('animate-shake-heavy'); setTimeout(() => gc.classList.remove('animate-shake-heavy'), 1500); }
+            else if (scene.action === "power_down") { const s = document.getElementById('stat-power'); s.textContent = "散盡家財"; s.className = "text-red-500"; }
+            else if (scene.action === "power_down_heavy") { const s = document.getElementById('stat-power'); s.textContent = "財力枯竭"; s.className = "text-red-600 animate-pulse"; }
+            else if (scene.action === "health_down") { const s = document.getElementById('stat-health'); s.textContent = "心力交瘁"; s.className = "text-orange-500"; }
+            else if (scene.action === "health_critical") { const s = document.getElementById('stat-health'); s.textContent = "油盡燈枯"; s.className = "text-red-600 animate-pulse"; }
+            else if (scene.action === "show_blood") { const b = document.getElementById('blood-overlay'); b.classList.add('show-blood'); setTimeout(() => b.classList.remove('show-blood'), 3000); }
+            else if (scene.action === "start_rain") document.getElementById('rain-layer').classList.add('show-rain');
+            else if (scene.action === "stop_rain") document.getElementById('rain-layer').classList.remove('show-rain');
+            const cl = document.getElementById('character-layer'); cl.className = 'character-sprite'; if (scene.char) { cl.classList.add(scene.char); cl.style.opacity = '1'; } else { cl.style.opacity = '0'; }
+            const nb = document.getElementById('name-box');
+            if (scene.name) {
+                nb.textContent = scene.name; nb.className = "absolute top-0 left-8 -translate-y-1/2 px-6 py-1.5 text-xl font-bold rounded shadow-xl tracking-wider text-white ";
+                if (scene.name.includes("丁曰健")) nb.className += "bg-gradient-to-r from-purple-900 to-purple-800 border-2 border-purple-500";
+                else if (scene.name.includes("戴萬生") || scene.name.includes("戴潮春") || scene.name.includes("戰報") || scene.name.includes("前線急報") || scene.name.includes("慘案發生")) nb.className += "bg-gradient-to-r from-red-900 to-red-800 border-2 border-red-500";
+                else if (scene.name.includes("鄭用鑑")) nb.className += "bg-gradient-to-r from-slate-700 to-slate-600 border-2 border-slate-400";
+                else if (scene.name.includes("結局") || scene.name.includes("無間地獄")) nb.className += "bg-gradient-to-r from-gray-900 to-black border-2 border-gray-500 text-red-400";
+                else if (scene.name.includes("奇蹟")) nb.className += "bg-gradient-to-r from-blue-600 to-blue-400 border-2 border-blue-300";
+                else if (scene.name.includes("羅冠英")) nb.className += "bg-gradient-to-r from-amber-800 to-amber-700 border-2 border-amber-500";
+                else if (scene.name.includes("毒蘋果")) nb.className += "bg-gradient-to-r from-green-900 to-green-800 border-2 border-green-500";
+                else nb.className += "bg-gradient-to-r from-yellow-900 to-yellow-800 border-2 border-yellow-600";
+                nb.classList.remove('hidden');
+            } else nb.classList.add('hidden');
+            document.getElementById('choices-container').classList.add('hidden');
+            let d = scene.text; for (let k in highlights) d = d.replace(new RegExp(k, 'g'), highlights[k]);
+            fullText = d; startTyping(fullText);
+        }
+
+        function startTyping(text) {
+            const te = document.getElementById('dialogue-text'); te.innerHTML = ''; isTyping = true;
+            let i = 0, inTag = false, currentHTML = ""; if (typeInterval) clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                let char = text.charAt(i); if (char === '<') inTag = true; currentHTML += char;
+                if (!inTag) te.innerHTML = currentHTML.replace(/\n/g, '<br><br>');
+                if (char === '>') inTag = false; i++;
+                if (i >= text.length) { clearInterval(typeInterval); te.innerHTML = currentHTML.replace(/\n/g, '<br><br>'); isTyping = false; showChoices(); }
+            }, 40);
+        }
+
+        function showChoices() {
+            const scene = STORY_DATA[currentScene];
+            if (scene.choices) {
+                const container = document.getElementById('choices-container'); container.innerHTML = '';
+                scene.choices.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = "choice-btn w-11/12 max-w-3xl bg-gray-900 border border-yellow-700 text-yellow-50 py-4 px-6 rounded-lg text-xl transition-all shadow-2xl font-bold tracking-wide leading-relaxed cursor-pointer";
+                    if (c.effect === "reset") btn.className = "choice-btn mt-6 w-auto bg-gray-800 border border-gray-500 text-gray-300 py-3 px-8 rounded-lg text-lg transition-all tracking-widest hover:bg-gray-700 cursor-pointer";
+                    btn.innerHTML = c.text; btn.onclick = (e) => { e.stopPropagation(); if (c.effect === "reset") location.reload(); else loadScene(c.target); };
+                    container.appendChild(btn);
+                });
+                container.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
